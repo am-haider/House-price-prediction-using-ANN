@@ -47,14 +47,13 @@ A Keras `Sequential` network (11,905 trainable parameters):
 ## Results
 
 Training converged with validation MAE around 0.45 on the scaled log-price.
-The notebook's final evaluation step, however, compares the model's raw
-(scaled log-price) predictions against log-prices without inverting the
-target scaler first, so the dollar-scale figures it prints
-(MAE ≈ $525,833, RMSE ≈ $1,281,847, R² ≈ −0.20) are not meaningful.
 
-> **Known issue:** predictions must be inverse-transformed with the target
-> scaler (`y_st`) before `expm1` to get real prices. Fixing that evaluation
-> step is the next improvement for this repo.
+The notebook's final evaluation used to apply `np.expm1` directly to the
+model's scaled log-price predictions, so the dollar-scale figures it printed
+(MAE ≈ $525,833, RMSE ≈ $1,281,847, R² ≈ −0.20) were not meaningful. That
+step is now fixed: predictions are inverse-transformed with the target scaler
+(`y_st`) before `expm1`, so predictions and actuals are compared in dollars.
+Re-run the notebook to regenerate the corrected MAE, RMSE and R².
 
 ## How to run
 
