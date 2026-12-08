@@ -1,35 +1,45 @@
 # House Price Prediction with ANN
 
-Predict house sale prices from listing features using a feedforward
+Predict house sale prices from property features using a feedforward
 artificial neural network built with TensorFlow/Keras.
 
 ## Problem
 
-Given a house listing — beds, baths, size, lot area, location and sale
-status — estimate its sale price. Price is heavily skewed, so the model
-learns the log-price instead of the raw dollar value.
+Given a house — bedrooms, bathrooms, living area, lot size, condition,
+location and more — estimate its sale price. Price is heavily skewed, so
+the model learns the log-price instead of the raw dollar value.
 
 ## Dataset
 
-US house listings (`data (1).csv`, included in this repo), sampled to
-200,000 rows for training:
+`data (1).csv`, included in this repo: 4,600 house sales with 18 columns
+and no missing values.
 
-- Columns: `brokered_by`, `status`, `price`, `bed`, `bath`, `acre_lot`,
-  `street`, `city`, `state`, `zip_code`, `house_size`, `prev_sold_date`
+- Columns: `date`, `price`, `bedrooms`, `bathrooms`, `sqft_living`,
+  `sqft_lot`, `floors`, `waterfront`, `view`, `condition`, `sqft_above`,
+  `sqft_basement`, `yr_built`, `yr_renovated`, `street`, `city`,
+  `statezip`, `country`
 - Target: `price`, transformed with `log1p` before training
+- Features used (14): `bedrooms`, `bathrooms`, `sqft_living`, `sqft_lot`,
+  `floors`, `waterfront`, `view`, `condition`, `sqft_above`,
+  `sqft_basement`, `yr_built`, `yr_renovated`, `city`, `statezip`
+- Dropped before training: `date`, `street` (almost every row is unique)
+  and `country` (the same value, USA, in every row)
 
 ## Approach
 
-1. **Cleaning** — missing values inspected per column (`house_size` and
-   `prev_sold_date` have the most gaps); no duplicate rows.
-2. **Target transform** — `y = log1p(price)` to handle the skewed price distribution.
-3. **Scaling** — features and the log-price target standardised with
+1. **Cleaning** — missing values checked per column (none in this dataset)
+   and filled with the column mean/mode if any appear.
+2. **Encoding** — `city` (44 unique values) and `statezip` (77 unique
+   values) label-encoded.
+3. **Target transform** — `y = log1p(price)` to handle the skewed price
+   distribution.
+4. **Scaling** — features and the log-price target standardised with
    `StandardScaler`.
-4. **Split** — 80/20 train/test split (`random_state=42`).
+5. **Split** — 80/20 train/test split (`random_state=42`).
 
 ## Model
 
-A Keras `Sequential` network (11,905 trainable parameters):
+A Keras `Sequential` network (12,289 trainable parameters):
 
 | Layer | Units | Activation |
 | ----- | ----- | ---------- |
@@ -46,14 +56,11 @@ A Keras `Sequential` network (11,905 trainable parameters):
 
 ## Results
 
-Training converged with validation MAE around 0.45 on the scaled log-price.
-
-The notebook's final evaluation used to apply `np.expm1` directly to the
-model's scaled log-price predictions, so the dollar-scale figures it printed
-(MAE ≈ $525,833, RMSE ≈ $1,281,847, R² ≈ −0.20) were not meaningful. That
-step is now fixed: predictions are inverse-transformed with the target scaler
-(`y_st`) before `expm1`, so predictions and actuals are compared in dollars.
-Re-run the notebook to regenerate the corrected MAE, RMSE and R².
+The final evaluation converts predictions back to dollars — inverse
+transform with the target scaler (`y_st`) first, then `expm1` — and prints
+MAE, MSE, RMSE and R² against the actual prices, plus a table comparing
+actual vs predicted prices. Run the notebook to generate these figures for
+this dataset.
 
 ## How to run
 
@@ -62,12 +69,11 @@ pip install -r requirements.txt
 jupyter notebook project1.ipynb
 ```
 
-Run the cells top to bottom. Note: the notebook currently reads the dataset
-from a local Windows path — point the `Dataset` variable at `data (1).csv`
-in this repo before running.
+Run the cells top to bottom. The notebook loads `data (1).csv` from this
+repo, so no path changes are needed.
 
 ## Files
 
 - `project1.ipynb` — full pipeline: exploration, preprocessing, model, training, evaluation
-- `data (1).csv` — house listings dataset (200,000-row sample used in the notebook)
+- `data (1).csv` — house sales dataset (4,600 rows)
 - `requirements.txt` — Python dependencies
