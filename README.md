@@ -56,11 +56,24 @@ A Keras `Sequential` network (12,289 trainable parameters):
 
 ## Results
 
+Test set (20% split, `random_state=42`), with the dataset used exactly as
+included in this repo:
+
+| Metric | Value |
+| ------ | ----- |
+| MAE | about $221,209 |
+| RMSE | about $1,004,805 |
+| R² | about 0.01 |
+
+These figures are from one run of the same 128-64-32 model and training
+settings as `project1.ipynb`, replicated outside TensorFlow, so they are
+approximate and will vary slightly between runs. The dataset is reported
+as-is: it includes 49 rows with a price of 0 and one house priced at
+$26,590,000, which strongly affects RMSE and R².
+
 The final evaluation converts predictions back to dollars — inverse
-transform with the target scaler (`y_st`) first, then `expm1` — and prints
-MAE, MSE, RMSE and R² against the actual prices, plus a table comparing
-actual vs predicted prices. Run the notebook to generate these figures for
-this dataset.
+transform with the target scaler (`y_st`) first, then `expm1` — before
+computing these metrics against the actual prices.
 
 ## How to run
 
